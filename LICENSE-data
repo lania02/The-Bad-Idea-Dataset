@@ -1,0 +1,12 @@
+DATA LICENSE — The File Drawer dataset (data/, dist/)
+
+Proposed: Creative Commons Attribution 4.0 International (CC-BY-4.0).
+    https://creativecommons.org/licenses/by/4.0/
+
+This is a DECISION pending confirmation (see DECISIONS.md #1: CC-BY-4.0 vs CC0).
+Vendor the full license text here before public release.
+
+Redistribution of source-derived content is additionally constrained per record by
+provenance.license_class and docs/license_matrix.md (G5). The dataset license does not
+override third-party source terms (e.g. OpenReview / publisher copyright); url-only and
+derived-only records carry no redistributable source text.

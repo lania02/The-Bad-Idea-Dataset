@@ -1,0 +1,22 @@
+# Controlled vocabulary: domain (+ subfields)
+# DECISION (DECISIONS.md #4 / Fork A): the v0.1 wedge is LOCKED to machine-learning.
+# taste is field-specific and does NOT transfer (research_note section 4), so we go
+# DEEP in one field rather than broad-and-shallow. Other domains are explicitly
+# out-of-scope until the ML wedge is proven, to prevent a "junk drawer".
+
+in_scope:
+  machine-learning:
+    subfields:
+      - reinforcement-learning
+      - rlhf
+      - reasoning
+      - self-evolution
+      - representation-learning
+      - generative-models
+
+not_yet_in_scope:
+  # listed so contributors know these are deliberate exclusions, not omissions
+  - policy
+  - social-science
+  - biomedical
+  - chemistry          # already has a clean negative-data success (Toniato et al. 2025)

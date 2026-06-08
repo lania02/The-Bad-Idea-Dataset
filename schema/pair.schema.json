@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/<owner>/the-file-drawer/schema/pair.schema.json",
+  "title": "File Drawer Pair (G1)",
+  "description": "A curated benchmark pair: one validated direction + one near-miss negative that diverge on a single axis. Positives MUST come from real matched divergences, NEVER LLM-generated (anti mode-collapse contamination).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pair_id", "schema_version", "member_positive", "member_negative", "grain", "domain", "genuine_near_miss", "construction"],
+  "properties": {
+    "pair_id": {"type": "string", "pattern": "^pr-[0-9]{4}-[0-9]{6}$"},
+    "schema_version": {"type": "string"},
+    "member_positive": {"type": "string", "pattern": "^fd-[0-9]{4}-[0-9]{6}$", "description": "record id whose outcome polarity is positive (validated)"},
+    "member_negative": {"type": "string", "pattern": "^fd-[0-9]{4}-[0-9]{6}$", "description": "record id whose outcome polarity is negative"},
+    "grain": {"enum": ["micro", "meso", "macro"]},
+    "domain": {"type": "string"},
+    "genuine_near_miss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["both_ex_ante_plausible", "difference_minimized", "divergence_axis"],
+      "properties": {
+        "both_ex_ante_plausible": {"const": true, "description": "If either side was implausible ex-ante it is not a taste item."},
+        "difference_minimized": {"type": "boolean"},
+        "divergence_axis": {"type": "string", "description": "The single point on which the two directions diverge."}
+      }
+    },
+    "construction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "source"],
+      "properties": {
+        "method": {"const": "real-matched", "description": "ONLY real-matched. llm-generated counterfactuals are forbidden."},
+        "source": {"enum": ["ablation-table", "competing-methods", "sandbox", "null-results"]},
+        "provenance_url": {"type": "string"}
+      }
+    }
+  }
+}

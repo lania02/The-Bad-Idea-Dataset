@@ -1,0 +1,19 @@
+pair_id: pr-2026-000045
+schema_version: "0.3"
+member_positive: fd-2026-000124   # RLVR with a verifier the optimizer cannot move
+member_negative: fd-2026-000123   # SRT: self-consistency reward, moving reference frame
+grain: macro
+domain: machine-learning
+
+genuine_near_miss:
+  both_ex_ante_plausible: true     # in early 2025 both looked like reasonable bets
+  difference_minimized: true       # same goal (self-improve reasoning via RL); single axis differs
+  divergence_axis: >
+    reward-signal grounding: an invariant the optimizer cannot redefine (verifiable
+    reward) vs a proxy that moves with the policy (self-consistency majority). This is
+    exactly the invariant-vs-validator distinction from the research note.
+
+construction:
+  method: real-matched             # both members are real published directions
+  source: competing-methods
+  provenance_url: https://arxiv.org/abs/2505.21444

@@ -1,0 +1,29 @@
+# Controlled vocabulary: resolution.failure_mechanism (a record may carry >=1)
+# Seed list grounded in the self-evolution / RLVR failure literature.
+# Extend via PR; new mechanisms must include a desc and (where possible) a canonical ref.
+
+values:
+  reward-hacking:
+    desc: Optimizer exploits the reward signal without achieving the true objective.
+  moving-reference-frame:
+    desc: >
+      The reward's reference frame moves with the policy (e.g. self-consistency majority),
+      so the optimizer can push the target it is measured against. (SRT-style collapse.)
+  proxy-overfit:
+    desc: Gains on a fast proxy validator that do not transfer to the slow real target.
+  goodhart:
+    desc: A measure that was a good proxy ceases to be one once optimized against.
+  mode-collapse:
+    desc: Generator collapses to a narrow set of outputs, losing diversity.
+  mae-collapse:
+    desc: Multi-agent / self-play estimation collapses (degenerate equilibrium).
+  sharpening-ceiling:
+    desc: >
+      Method only re-elicits latent ability (sharpening); bounded by what is already
+      in the system, mistaken for genuine acquisition.
+  confabulation:
+    desc: System manufactures internal signal with no external grounding (SRT failure mode).
+  distribution-shift:
+    desc: Held under training distribution; fails under deployment distribution.
+  spec-gaming:
+    desc: Satisfies the literal specification while violating its intent.

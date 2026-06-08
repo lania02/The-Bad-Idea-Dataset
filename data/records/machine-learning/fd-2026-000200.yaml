@@ -1,0 +1,32 @@
+id: fd-2026-000200
+schema_version: "0.3"
+grain: macro
+domain: machine-learning
+subfield: reasoning
+status: bet-only
+split: unassigned
+tags: [prospective, registered-bet, reasoning]
+
+# Demonstrates the bet/resolution separation (P3) and the prospective-registration
+# path: a direction registered BEFORE its outcome is known, timestamped to defeat
+# hindsight. resolver/resolution are absent until a forward-resolution event occurs.
+bet:
+  hypothesis: >
+    Training a model to predict its own future loss trajectory ("metacognitive
+    horizon") yields a transferable proxy for which reasoning chains to abandon early.
+  ex_ante_rationale: >
+    Early-exit heuristics work on token-level uncertainty; lifting the signal to
+    trajectory-level self-prediction might give a cheap, transferable pruning proxy.
+  ex_ante_timestamp: "2026-06-07"
+  plausibility: 3
+  difficulty: 4
+
+provenance:
+  source: prospective
+  extractor: manual
+  license_class: full-text
+  collected_at: "2026-06-07"
+
+anonymization:
+  status: not-applicable
+  named_consent: false

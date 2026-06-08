@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/<owner>/the-file-drawer/schema/record.schema.json",
+  "title": "File Drawer Record",
+  "description": "A checked research judgment. status=bet-only has no resolution; status=resolved has both bet and resolution. Authoritative declarative spec; the runnable validator mirrors this in schema/models.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "schema_version", "grain", "domain", "status", "bet", "provenance", "anonymization"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^fd-[0-9]{4}-[0-9]{6}$"},
+    "schema_version": {"type": "string"},
+    "grain": {"enum": ["micro", "meso", "macro"]},
+    "domain": {"type": "string"},
+    "subfield": {"type": "string"},
+    "status": {"enum": ["bet-only", "resolved"]},
+    "split": {"enum": ["train", "test", "unassigned"], "default": "unassigned"},
+    "near_miss_pair": {"type": ["string", "null"], "pattern": "^pr-[0-9]{4}-[0-9]{6}$"},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "bet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hypothesis", "ex_ante_rationale", "ex_ante_timestamp", "plausibility", "difficulty"],
+      "properties": {
+        "hypothesis": {"type": "string"},
+        "ex_ante_rationale": {"type": "string", "description": "WHY it looked right AT THE TIME. The taste signal. Must be ex-ante, not hindsight."},
+        "ex_ante_timestamp": {"type": "string", "format": "date"},
+        "plausibility": {"type": "integer", "minimum": 1, "maximum": 5},
+        "difficulty": {"type": "integer", "minimum": 1, "maximum": 5}
+      }
+    },
+    "resolution": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["outcome", "evidence", "resolution_timestamp", "resolver"],
+      "properties": {
+        "outcome": {"enum": ["failed", "null-result", "superseded", "dead-end", "abandoned", "refuted", "validated"]},
+        "verification_basis": {"enum": ["proven-impossible", "rigorously-tried-failed", "superseded-dominated", "peer-rejected", "self-reported-abandoned"]},
+        "attribution_confidence": {"enum": ["high", "medium", "low"], "description": "Confidence the failure is due to the DIRECTION itself, not execution/luck/timing/funding. (P4)"},
+        "failure_mechanism": {"type": "array", "items": {"type": "string"}},
+        "passed_proxy_failed_real": {"type": "boolean", "default": false, "description": "Passed a fast proxy/invariant but failed the slow real target. The invariant-subset-of-validator gap as a data point."},
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "ref"],
+            "properties": {
+              "type": {"type": "string"},
+              "ref": {"type": "string"},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "resolution_timestamp": {"type": "string", "format": "date"},
+        "resolver": {"enum": ["harvested", "manual", "forward-linked", "community"]}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "extractor", "license_class", "collected_at"],
+      "properties": {
+        "source": {"enum": ["literature", "openreview", "ablation-table", "null-results", "prospective", "community"]},
+        "source_url": {"type": "string"},
+        "extractor": {"type": "string"},
+        "license_class": {"enum": ["full-text", "derived-only", "url-only"], "description": "G5: what may be redistributed. See docs/license_matrix.md."},
+        "collected_at": {"type": "string", "format": "date"}
+      }
+    },
+    "anonymization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "named_consent"],
+      "properties": {
+        "status": {"enum": ["anonymized", "named-with-consent", "not-applicable"]},
+        "named_consent": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Controlled vocabulary: resolution.outcome
+# polarity drives required-field rules (see schema/models.py):
+#   negative outcomes REQUIRE verification_basis + attribution_confidence + failure_mechanism
+#   positive outcomes are lightweight (context for pairs, not the object of study)
+# A record with status: bet-only has NO resolution block and therefore no outcome.
+
+values:
+  failed:
+    polarity: negative
+    desc: The direction was tried and did not achieve its stated aim.
+  null-result:
+    polarity: negative
+    desc: A pre-specified hypothesis was tested and not supported (registered-report style).
+  superseded:
+    polarity: negative
+    desc: Was once SOTA / accepted, later shown strictly dominated by an alternative.
+  dead-end:
+    polarity: negative
+    desc: A line of inquiry that provably or empirically does not lead anywhere.
+  abandoned:
+    polarity: negative
+    desc: Self-reported giving-up. LOWEST quality; forces verification_basis=self-reported-abandoned.
+  refuted:
+    polarity: negative
+    desc: The ex-ante claim was explicitly contradicted by subsequent evidence.
+  validated:
+    polarity: positive
+    desc: >
+      The "pan-out" half of a pair. MUST come from a real matched divergence
+      (winning ablation row, the competing method that won). Never LLM-generated.

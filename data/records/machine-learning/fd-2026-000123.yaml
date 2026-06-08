@@ -1,0 +1,50 @@
+id: fd-2026-000123
+schema_version: "0.3"
+grain: macro
+domain: machine-learning
+subfield: self-evolution
+status: resolved
+split: train
+near_miss_pair: pr-2026-000045
+tags: [self-evolution, rlvr, negative-result, reasoning]
+
+bet:
+  hypothesis: >
+    Reasoning models can keep self-improving with no external verifier by using
+    agreement with their own majority-vote self-consistency as the RL reward.
+  ex_ante_rationale: >
+    Self-consistency already lifts accuracy at inference time; moving that same
+    signal to training time as a reward looked like a free way to bootstrap in
+    domains that lack a verifier.
+  ex_ante_timestamp: "2025-03-01"
+  plausibility: 4
+  difficulty: 3
+
+resolution:
+  outcome: refuted
+  verification_basis: rigorously-tried-failed
+  attribution_confidence: high
+  failure_mechanism:
+    - reward-hacking
+    - moving-reference-frame
+    - confabulation
+  passed_proxy_failed_real: false
+  evidence:
+    - type: paper
+      ref: "arXiv:2505.21444"
+      note: >
+        SRT — the reward's reference frame moves with the policy, so long training
+        produces reward hacking and a cliff-edge collapse in real performance.
+  resolution_timestamp: "2025-05-21"
+  resolver: harvested
+
+provenance:
+  source: literature
+  source_url: https://arxiv.org/abs/2505.21444
+  extractor: manual
+  license_class: derived-only
+  collected_at: "2026-06-07"
+
+anonymization:
+  status: not-applicable
+  named_consent: false

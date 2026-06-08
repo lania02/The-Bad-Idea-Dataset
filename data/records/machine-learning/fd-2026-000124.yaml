@@ -1,0 +1,44 @@
+id: fd-2026-000124
+schema_version: "0.3"
+grain: macro
+domain: machine-learning
+subfield: reinforcement-learning
+status: resolved
+split: train
+near_miss_pair: pr-2026-000045
+tags: [rlvr, reasoning, positive, pair-context]
+
+bet:
+  hypothesis: >
+    Reasoning models can self-improve with RL when the reward comes from a verifier
+    the model cannot redefine (executable check / ground-truth answer), i.e. RLVR.
+  ex_ante_rationale: >
+    A reward anchored to an invariant the optimizer cannot move (code runs / answer
+    matches) keeps the reference frame fixed, so scaling RL should keep paying off.
+  ex_ante_timestamp: "2025-01-15"
+  plausibility: 4
+  difficulty: 3
+
+resolution:
+  outcome: validated
+  passed_proxy_failed_real: false
+  evidence:
+    - type: paper
+      ref: "arXiv:2501.12948"
+      note: DeepSeek-R1 — RLVR + GRPO induces reasoning emergence on math/code.
+    - type: paper
+      ref: "arXiv:2505.03335"
+      note: Absolute Zero Reasoner — execution-grounded reward, no collapse.
+  resolution_timestamp: "2025-05-03"
+  resolver: harvested
+
+provenance:
+  source: literature
+  source_url: https://arxiv.org/abs/2501.12948
+  extractor: manual
+  license_class: derived-only
+  collected_at: "2026-06-07"
+
+anonymization:
+  status: not-applicable
+  named_consent: false

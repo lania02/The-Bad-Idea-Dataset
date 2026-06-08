@@ -1,0 +1,49 @@
+id: fd-2026-000130
+schema_version: "0.3"
+grain: meso
+domain: machine-learning
+subfield: rlhf
+status: resolved
+split: train
+tags: [rlhf, reward-model, goodhart, passed-proxy-failed-real]
+
+bet:
+  hypothesis: >
+    Policy quality keeps improving the harder you optimize against a learned reward
+    model, so push the RM reward as far as the optimizer can.
+  ex_ante_rationale: >
+    The RM is trained to predict human preference and correlates well with it on
+    held-out data, so optimizing the RM should track true preference.
+  ex_ante_timestamp: "2022-06-01"
+  plausibility: 4
+  difficulty: 2
+
+resolution:
+  outcome: refuted
+  verification_basis: rigorously-tried-failed
+  attribution_confidence: high
+  failure_mechanism:
+    - proxy-overfit
+    - goodhart
+  passed_proxy_failed_real: true
+  evidence:
+    - type: paper
+      ref: "arXiv:2210.10760"
+      note: >
+        Scaling laws for reward-model overoptimization — past a KL budget the proxy
+        RM reward keeps rising while TRUE preference falls. A textbook
+        passed-proxy-failed-real event: invariant (RM score up) decouples from the
+        real target (human preference).
+  resolution_timestamp: "2022-10-19"
+  resolver: harvested
+
+provenance:
+  source: literature
+  source_url: https://arxiv.org/abs/2210.10760
+  extractor: manual
+  license_class: derived-only
+  collected_at: "2026-06-07"
+
+anonymization:
+  status: not-applicable
+  named_consent: false

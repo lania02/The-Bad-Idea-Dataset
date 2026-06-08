@@ -1,0 +1,23 @@
+# Controlled vocabulary: resolution.verification_basis
+# "How do we KNOW it failed?" — this is the data-quality command of the whole project
+# (abandoned != failed). `strength` lets the build step weight / filter by rigor.
+# Required for NEGATIVE outcomes only.
+
+values:
+  proven-impossible:
+    strength: 5
+    desc: Formally proven impossible / a genuine invariant rules it out.
+  rigorously-tried-failed:
+    strength: 4
+    desc: Seriously attempted with a documented failed outcome (null RCT, negative reaction, collapse).
+  superseded-dominated:
+    strength: 3
+    desc: Demonstrated to be strictly dominated by an alternative.
+  peer-rejected:
+    strength: 2
+    desc: >
+      Judged weak by peer review. A PROXY validator (peer validation), NOT an invariant.
+      Reviews are noisy and can be wrong — never treat as ground truth.
+  self-reported-abandoned:
+    strength: 1
+    desc: Author reports giving up. Weakest. Auto-flagged low-quality-warning.
