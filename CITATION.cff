@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this dataset or code, please cite it as below."
+type: dataset
+title: "The File Drawer: a dataset of checked research judgments (negative examples for ML/AI research taste)"
+authors:
+  - family-names: Lai
+    given-names: Jiaqi
+repository-code: "https://github.com/lania02/The-Bad-Idea-Dataset"
+license: Apache-2.0
+version: 0.1.0-dev
+keywords:
+  - negative results
+  - research taste
+  - dataset
+  - machine learning
+  - file-drawer problem
+# preferred-citation points to the companion research note (dataset descriptor).
+# PLACEHOLDER: replace title/year/identifiers with the arXiv id once the note is up
+# (Execution Plan Phase 7).
+preferred-citation:
+  type: report
+  title: "The File Drawer: negative research examples for training research taste (research note, arXiv id TBD)"
+  authors:
+    - family-names: Lai
+      given-names: Jiaqi
+  year: 2026

@@ -1,5 +1,9 @@
 # The File Drawer
 
+[![CI](https://github.com/lania02/The-Bad-Idea-Dataset/actions/workflows/ci.yml/badge.svg)](https://github.com/lania02/The-Bad-Idea-Dataset/actions/workflows/ci.yml)
+[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey.svg)](LICENSE-data)
+
 > A dataset of **checked research judgments** — the negative ones especially.
 > codename: *The Bad Idea* · wedge domain: **machine learning / AI**
 
@@ -53,9 +57,28 @@ python validation/test_guards.py     # proves the gates reject bad data
 python build/compile.py              # data/records/**.yaml -> dist/*.jsonl
 ```
 
+## Register a bet
+
+The macro layer accrues by calendar time — the clock starts when a direction is
+registered, **before** its outcome is known. Two ways in:
+
+- Open a [Register a bet](https://github.com/lania02/The-Bad-Idea-Dataset/issues/new?template=register-a-bet.yml)
+  issue (the issue's creation time is the tamper-proof `ex_ante_timestamp`).
+- Or PR a `bet-only` YAML directly — start from
+  [`docs/templates/bet-only-template.yaml`](docs/templates/bet-only-template.yaml).
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for both paths.
+
 ## Status
 
-M0 (spec freeze) + seed gold set. Build order, gates, and open decisions:
-[`DECISIONS.md`](DECISIONS.md).
+M0 (spec freeze) + seed gold set; Phase 0 repo hygiene + prospective-registration
+intake live. Build order, gates, and open decisions: [`DECISIONS.md`](DECISIONS.md).
+Progress log: [`docs/progress/`](docs/progress).
 
-Code: Apache-2.0 · Data: CC-BY-4.0 (proposed, see DECISIONS #1).
+## License
+
+Two-layer structure:
+
+- **Code** (`schema/`, `validation/`, `build/`, `ingestion/`): [Apache-2.0](LICENSE).
+- **Data** (`data/`, compiled `dist/` artifacts): [CC-BY-4.0](LICENSE-data)
+  (proposed, see DECISIONS #1).

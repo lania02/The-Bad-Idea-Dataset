@@ -1,0 +1,70 @@
+# Resolution intake (Execution Plan T3.1, CONTRIBUTING Path B). Negative outcomes
+# carry the burden of proof: verification_basis + attribution_confidence +
+# failure_mechanism are required, and docs/resolution_rule.md must be satisfied.
+name: Report a resolution
+description: >
+  Report the outcome of a registered bet (or a resolved failure with its
+  ex-ante bet reconstructed from a dated source).
+title: "[resolution] "
+labels: ["resolution-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Before filing:** the resolution must satisfy
+        [`docs/resolution_rule.md`](../blob/main/docs/resolution_rule.md) — the N/M
+        forward-resolution window, or a `passed_proxy_failed_real` event. Low citation
+        count alone is **never** a failure.
+  - type: input
+    id: record_id
+    attributes:
+      label: Existing record id (if resolving a registered bet)
+      description: e.g. fd-2026-000200, or the "[bet]" issue number. Leave blank for a new record.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options:
+        - failed
+        - null-result
+        - superseded
+        - dead-end
+        - refuted
+        - abandoned
+        - validated
+    validations:
+      required: true
+  - type: dropdown
+    id: verification_basis
+    attributes:
+      label: Verification basis (required for negative outcomes)
+      options:
+        - rigorously-tried-failed
+        - superseded-by-better
+        - community-consensus
+        - self-reported-abandoned
+        - not-applicable (positive outcome)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (≥1, with refs)
+      description: Paper / arXiv ids, repos, benchmark tables. Dated, checkable refs.
+      placeholder: "- arXiv:2403.xxxxx (Table 3 shows ...)"
+    validations:
+      required: true
+  - type: textarea
+    id: mechanism
+    attributes:
+      label: Failure mechanism + attribution
+      description: >
+        Which mechanism(s) from schema/taxonomy/failure_mechanism.yaml, and how
+        confidently the failure attributes to the direction itself vs luck /
+        execution / timing (high | medium | low).
+  - type: checkboxes
+    id: ppfr
+    attributes:
+      label: Proxy gap
+      options:
+        - label: "This is a passed_proxy_failed_real event (passed a fast proxy, failed the slow real target)"

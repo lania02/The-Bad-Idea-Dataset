@@ -14,6 +14,13 @@ the marked spots.
 | 6 | Project name | The File Drawer / Dead Ends / NULL | **The File Drawer** (codename *The Bad Idea*) | repo name, README, croissant |
 | 7 | Hidden-test host | private GitHub / HF private | **undecided** — pick before M5 | `docs/data_architecture.md` |
 
+## Pending decisions (Execution Plan v1.0, T0.4 — written, not executed)
+
+| # | Decision | Suggested default | Trigger / where it bites |
+|---|---|---|---|
+| D-NEW-1 | git→HF canonical-distribution migration threshold | migrate when records > 10k **or** CI wall-time > 10 min | until then git stays canonical; HF (T2.5) is a mirror cut from git tags |
+| D-NEW-2 | semantic-dedup embedding + threshold | `sentence-transformers` all-MiniLM-L6-v2 (local), cosine ≥ 0.92 → human review queue; FAISS index for ANN; G6: pair members exempt | implemented in T2.4; DoD = zero pairs falsely killed on gold set + 1k micro |
+
 ## Boundary you must confirm
 
 Your **policy / governance failure data is NOT in this public repo.** This repo is

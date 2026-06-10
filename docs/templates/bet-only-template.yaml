@@ -1,0 +1,36 @@
+# bet-only record template (CONTRIBUTING Path A / weekly self-registration, T3.2).
+# Copy to data/records/<domain>/fd-<year>-<6 digits>.yaml (next unused number),
+# fill every <...>, delete these header comments, run ci_validate.py. ~5 minutes.
+#
+# The whole point is the EX-ANTE discipline: write the rationale so your future
+# self cannot pretend they knew better. No resolution block — that comes years
+# later (validation/list_resolvable.py will surface it when the G3 window opens).
+
+id: fd-2026-000000            # <- next unused id in the target domain dir
+schema_version: "0.3"
+grain: macro                  # prospective self-registrations are macro
+domain: machine-learning      # the only in-scope domain for now (DECISIONS #5)
+subfield: <e.g. reasoning, alignment, efficient-training>
+status: bet-only
+split: unassigned
+tags: [prospective, registered-bet]
+
+bet:
+  hypothesis: >
+    <One falsifiable statement: direction X achieves / enables Y.>
+  ex_ante_rationale: >
+    <Why this looks right TODAY, before the outcome is known. Cite the analogy,
+    the early signal, or the theoretical hunch you are actually acting on.>
+  ex_ante_timestamp: "<YYYY-MM-DD, today>"
+  plausibility: 3             # 1 = long shot ... 5 = near-certain
+  difficulty: 3               # 1 = weekend ... 5 = multi-year
+
+provenance:
+  source: prospective
+  extractor: manual
+  license_class: full-text    # your own words, freely licensed
+  collected_at: "<YYYY-MM-DD, today>"
+
+anonymization:
+  status: not-applicable      # or named-with-consent if you opt in
+  named_consent: false

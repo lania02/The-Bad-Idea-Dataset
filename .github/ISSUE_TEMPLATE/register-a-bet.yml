@@ -1,0 +1,69 @@
+# Prospective registration intake (Execution Plan T3.1). The issue's creation
+# time is the tamper-proof ex_ante_timestamp — GitHub gives preregistration
+# semantics for free. A maintainer/agent converts qualifying issues into
+# bet-only YAML PRs (timestamp = issue creation time).
+name: Register a bet
+description: >
+  Register a research direction BEFORE its outcome is known. The issue
+  timestamp becomes the ex-ante timestamp — this is the prospective
+  (macro-grain) path.
+title: "[bet] "
+labels: ["bet-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What this is:** a preregistration of a research bet — a direction plus the
+        *ex-ante* reason it looks promising, recorded before you know whether it works.
+        Months or years later it gets resolved (or stays open). See
+        [`CONTRIBUTING.md`](../blob/main/CONTRIBUTING.md) Path A and
+        [`SCHEMA.md`](../blob/main/SCHEMA.md).
+
+        Scope is **machine learning / AI only** for now (`schema/taxonomy/domain.yaml`).
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: The bet, as a falsifiable statement about a research direction.
+      placeholder: 'Training a model to predict X yields a transferable proxy for Y.'
+    validations:
+      required: true
+  - type: textarea
+    id: ex_ante_rationale
+    attributes:
+      label: Ex-ante rationale
+      description: >
+        Why this looks right NOW, before the outcome is known. Write it so your
+        future self can't pretend they knew better.
+    validations:
+      required: true
+  - type: input
+    id: subfield
+    attributes:
+      label: Subfield
+      description: e.g. reasoning, alignment, efficient-training (optional)
+  - type: dropdown
+    id: plausibility
+    attributes:
+      label: Plausibility (1 = long shot, 5 = near-certain)
+      options: ["1", "2", "3", "4", "5"]
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty (1 = weekend project, 5 = multi-year)
+      options: ["1", "2", "3", "4", "5"]
+    validations:
+      required: true
+  - type: dropdown
+    id: attribution
+    attributes:
+      label: Attribution
+      description: >
+        Records are anonymized by default (P4 / ETHICS.md). Opt in to be named.
+      options:
+        - anonymized (default)
+        - named — I explicitly consent to being named on this record
+    validations:
+      required: true

@@ -9,11 +9,21 @@ paths, matching the two record states.
 Register a research direction **before** its outcome is known, timestamped. This is the
 prospective-registration path that, over time, accrues macro-grain data nobody else has.
 
-1. Copy a `data/records/<domain>/*.yaml` example, keep only the `bet` block, set
-   `status: bet-only`, `provenance.source: prospective`.
+No-PR route: open a [Register a bet](https://github.com/lania02/The-Bad-Idea-Dataset/issues/new?template=register-a-bet.yml)
+issue — the issue's creation time is the tamper-proof `ex_ante_timestamp`, and a
+maintainer converts it into a YAML PR for you.
+
+PR route:
+
+1. Start from [`docs/templates/bet-only-template.yaml`](docs/templates/bet-only-template.yaml)
+   (or copy a `data/records/<domain>/*.yaml` example and keep only the `bet` block);
+   set `status: bet-only`, `provenance.source: prospective`.
 2. Open a PR. CI must be green.
 
 ## Path B — Report a resolved failure (`resolved`)
+
+No-PR route: open a [Report a resolution](https://github.com/lania02/The-Bad-Idea-Dataset/issues/new?template=report-a-resolution.yml)
+issue. For the PR route:
 
 1. Add `bet` + `resolution` + `evidence` (≥1). For negative outcomes you must fill
    `verification_basis`, `attribution_confidence`, and `failure_mechanism`.

@@ -8,6 +8,10 @@ Emits:
 
 NOTE: train/test splitting + contamination control (G2) lives in build/make_splits.py
 (M5, stubbed). compile.py does NOT split; it just serializes validated records.
+
+Usage:
+  python build/compile.py            full build -> dist/
+  python build/compile.py --dry-run  validate + count only, write nothing (CI uses this)
 """
 from __future__ import annotations
 
@@ -25,7 +29,7 @@ DIST = ROOT / "dist"
 
 
 def main() -> int:
-    DIST.mkdir(exist_ok=True)
+    dry_run = "--dry-run" in sys.argv[1:]
     records, pairs = [], []
 
     for f in sorted((ROOT / "data" / "records").rglob("*.yaml")):
@@ -33,6 +37,12 @@ def main() -> int:
         records.append(rec)
     for f in sorted((ROOT / "data" / "pairs").rglob("*.yaml")):
         pairs.append(Pair.model_validate(yaml.safe_load(f.read_text(encoding="utf-8"))))
+
+    if dry_run:
+        print(f"dry-run OK: {len(records)} records, {len(pairs)} pairs (nothing written)")
+        return 0
+
+    DIST.mkdir(exist_ok=True)
 
     with (DIST / "dataset.jsonl").open("w", encoding="utf-8") as fh:
         for rec in records:
