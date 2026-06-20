@@ -102,6 +102,14 @@ def main() -> int:
     p = copy.deepcopy(GOOD_PAIR); p["genuine_near_miss"]["both_ex_ante_plausible"] = False
     results.append(expect_reject("pair with non-plausible member", Pair, p))
 
+    # 10. rationale_source: valid value accepted (T1.3 micro-layer honesty field)
+    r = copy.deepcopy(GOOD_RESOLVED); r["bet"]["rationale_source"] = "paper-stated"
+    results.append(expect_accept("valid rationale_source=paper-stated", Record, r))
+
+    # 11. rationale_source: unknown value rejected
+    r = copy.deepcopy(GOOD_RESOLVED); r["bet"]["rationale_source"] = "made-up"
+    results.append(expect_reject("unknown rationale_source value", Record, r))
+
     passed = sum(results)
     print(f"\n{passed}/{len(results)} guard checks behaved as expected.")
     return 0 if passed == len(results) else 1

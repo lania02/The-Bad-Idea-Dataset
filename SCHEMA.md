@@ -22,6 +22,24 @@ A record is one **checked research judgment**. Two states:
 | `ex_ante_timestamp` | ISO date the bet was formed (defeats hindsight) |
 | `plausibility` | 1–5, how reasonable it looked then |
 | `difficulty` | 1–5 |
+| `rationale_source` | optional: `paper-stated` / `independent-prospective` / `reviewer-articulated` — honest provenance of the rationale (see micro-layer note) |
+
+#### Micro-layer note (ablation extractor, P2 honesty)
+
+Records mined from ablation tables (`provenance.source: ablation-table`) are **micro** grain
+and carry two honest caveats, both machine-checkable:
+
+- `rationale_source: paper-stated` — the rationale is the paper's own after-the-fact framing,
+  **not** a true prospective record. Only `independent-prospective` (Path A registration) is
+  genuinely ex-ante.
+- `ex_ante_timestamp` = the paper's v1 submission date, and `resolution_timestamp` equals it
+  (the ablation *is* its own contemporaneous resolution). This is the best available
+  approximation for the micro layer, not a real elapsed-time bet.
+
+The canonical micro negative is a refuted simplification bet ("component X can be dropped"),
+mechanism `component-necessary`, with `attribution_confidence: high` because the same-table
+ablation is a controlled comparison. Per P2, micro volume is **not** research taste — see
+[`docs/positioning.md`](docs/positioning.md).
 
 ### `resolution` (required iff `resolved`)
 

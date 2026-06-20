@@ -27,3 +27,8 @@ values:
     desc: Held under training distribution; fails under deployment distribution.
   spec-gaming:
     desc: Satisfies the literal specification while violating its intent.
+  component-necessary:
+    desc: >
+      A simplification bet — "component X can be dropped without cost" — refuted by a
+      controlled ablation: removing X degrades the metric, so X was load-bearing.
+      The canonical micro-grain mechanism (Extractor A / ablation tables).

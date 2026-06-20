@@ -23,3 +23,5 @@ jobs:
         run: python validation/test_guards.py
       - name: Compile dry-run
         run: python build/compile.py --dry-run
+      - name: Ablation extractor tests (T1.2-T1.4, offline)
+        run: python ingestion/extractor_ablation/tests/run_tests.py

@@ -25,7 +25,8 @@
         "ex_ante_rationale": {"type": "string", "description": "WHY it looked right AT THE TIME. The taste signal. Must be ex-ante, not hindsight."},
         "ex_ante_timestamp": {"type": "string", "format": "date"},
         "plausibility": {"type": "integer", "minimum": 1, "maximum": 5},
-        "difficulty": {"type": "integer", "minimum": 1, "maximum": 5}
+        "difficulty": {"type": "integer", "minimum": 1, "maximum": 5},
+        "rationale_source": {"enum": ["paper-stated", "independent-prospective", "reviewer-articulated"], "description": "Honest provenance of the rationale. paper-stated (micro/ablation) is an author's after-the-fact framing, not a true prospective record; only independent-prospective is genuinely ex-ante."}
       }
     },
     "resolution": {

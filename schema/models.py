@@ -29,6 +29,11 @@ RESOLVERS = {"harvested", "manual", "forward-linked", "community"}
 SOURCES = {"literature", "openreview", "ablation-table", "null-results", "prospective", "community"}
 LICENSE_CLASSES = {"full-text", "derived-only", "url-only"}
 ANON_STATUSES = {"anonymized", "named-with-consent", "not-applicable"}
+# Honest provenance of the ex-ante rationale. paper-stated = lifted from the paper's
+# own motivation (micro/ablation layer) — an author's after-the-fact framing, NOT a true
+# prospective record; independent-prospective = registered before the outcome was known
+# (the only true ex-ante); reviewer-articulated = drawn from a peer review (meso).
+RATIONALE_SOURCES = {"paper-stated", "independent-prospective", "reviewer-articulated"}
 
 ID_RE = r"^fd-\d{4}-\d{6}$"
 PAIR_RE = r"^pr-\d{4}-\d{6}$"
@@ -45,6 +50,7 @@ class Bet(BaseModel):
     ex_ante_timestamp: str
     plausibility: int
     difficulty: int
+    rationale_source: Optional[str] = None  # paper-stated | independent-prospective | reviewer-articulated
 
     @field_validator("plausibility", "difficulty")
     @classmethod
@@ -57,6 +63,13 @@ class Bet(BaseModel):
     @classmethod
     def _iso(cls, v: str) -> str:
         _parse_date(v)
+        return v
+
+    @field_validator("rationale_source")
+    @classmethod
+    def _rationale_source(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in RATIONALE_SOURCES:
+            raise ValueError(f"rationale_source must be one of {sorted(RATIONALE_SOURCES)}")
         return v
 
 

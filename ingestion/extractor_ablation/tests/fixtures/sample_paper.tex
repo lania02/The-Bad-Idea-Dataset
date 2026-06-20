@@ -1,0 +1,34 @@
+% Minimal fixture for the ablation extractor tests. Two tables: one ablation
+% study (should be flagged + mined) and one main-results table (should NOT be
+% flagged as ablation — tests detection precision).
+\documentclass{article}
+\begin{document}
+
+\begin{table}
+\caption{Main results on the GLUE benchmark.}
+\label{tab:main}
+\begin{tabular}{lcc}
+\toprule
+Model & Acc & F1 \\
+\midrule
+BERT & 88.1 & 87.9 \\
+Ours & \textbf{90.4} & \textbf{90.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}
+\caption{Ablation study of our model components on the dev set.}
+\label{tab:abl}
+\begin{tabular}{lc}
+\toprule
+Configuration & Accuracy \\
+\midrule
+Full model & \textbf{90.4} \\
+w/o attention & 86.2 \\
+w/o positional encoding & 88.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
