@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The File Drawer — project dashboard</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --bg3:#1c2129; --line:#2a313c; --line2:#39414e;
+    --tx:#e6edf3; --tx2:#9aa7b4; --tx3:#6e7986;
+    --done:#3fb950; --active:#d29922; --pending:#6e7681; --gated:#a371f7; --ongoing:#58a6ff;
+    --accent:#2dd4bf; --accent2:#58a6ff;
+    --r:10px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 80px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  header.top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;
+    padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .brand h1{font-size:23px;font-weight:600;margin:0;letter-spacing:.2px}
+  .brand .sub{color:var(--tx2);font-size:13px;margin-top:3px}
+  .brand .code{font-family:var(--mono);color:var(--accent);font-size:12px}
+  .top .spacer{flex:1}
+  .meta{font-family:var(--mono);font-size:12px;color:var(--tx2);text-align:right;line-height:1.7}
+  .meta b{color:var(--tx);font-weight:500}
+
+  .ring{display:flex;align-items:center;gap:12px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .lbl{font-size:12px;color:var(--tx2)}
+  .ring .pct{font-size:20px;font-weight:600}
+
+  nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 8px}
+  nav.tabs button{background:var(--bg2);color:var(--tx2);border:1px solid var(--line);
+    border-radius:999px;padding:7px 15px;font-size:13.5px;font-family:var(--sans);cursor:pointer;
+    transition:.12s}
+  nav.tabs button:hover{color:var(--tx);border-color:var(--line2)}
+  nav.tabs button.on{background:var(--accent);color:#06231f;border-color:var(--accent);font-weight:500}
+
+  section.tab{display:none;padding-top:18px;animation:fade .2s ease}
+  section.tab.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+
+  h2.sec{font-size:15px;font-weight:600;margin:26px 0 12px;color:var(--tx);
+    display:flex;align-items:center;gap:9px}
+  h2.sec:first-child{margin-top:4px}
+  h2.sec .tag{font-family:var(--mono);font-size:11px;color:var(--tx3);font-weight:400}
+  p.lead{color:var(--tx2);font-size:14px;max-width:780px;margin:0 0 16px}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .tile{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .tile .k{font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+  .tile .v{font-size:25px;font-weight:600;margin-top:5px;font-family:var(--mono)}
+  .tile .v small{font-size:14px;color:var(--tx2);font-weight:400}
+  .tile.ok .v{color:var(--done)}
+
+  .banner{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:var(--r);padding:16px 18px;margin:4px 0 22px}
+  .banner .chain{font-family:var(--mono);font-size:13px;color:var(--tx);line-height:1.9}
+  .banner .chain b{color:var(--accent)}
+  .banner small{color:var(--tx2);display:block;margin-top:8px;font-size:12.5px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:780px){.grid2{grid-template-columns:1fr}}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  .panel h3{font-size:14px;font-weight:600;margin:0 0 10px}
+  .panel .cap{font-size:12px;color:var(--tx3);margin-top:10px}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-family:var(--mono);
+    padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .s-done{color:var(--done);background:rgba(63,185,80,.12);border-color:rgba(63,185,80,.3)}
+  .s-active{color:var(--active);background:rgba(210,153,34,.12);border-color:rgba(210,153,34,.3)}
+  .s-pending{color:var(--tx2);background:rgba(110,118,129,.12);border-color:rgba(110,118,129,.3)}
+  .s-gated{color:var(--gated);background:rgba(163,113,247,.12);border-color:rgba(163,113,247,.3)}
+  .s-ongoing{color:var(--ongoing);background:rgba(88,166,255,.12);border-color:rgba(88,166,255,.3)}
+  .d-done{background:var(--done)}.d-active{background:var(--active)}.d-pending{background:var(--pending)}
+  .d-gated{background:var(--gated)}.d-ongoing{background:var(--ongoing)}
+
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 16px}
+  .filters button{background:var(--bg2);border:1px solid var(--line);color:var(--tx2);
+    border-radius:999px;padding:5px 13px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+  .filters button.on{border-color:var(--accent);color:var(--tx)}
+
+  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .mod{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;
+    transition:.15s}
+  .mod:hover{border-color:var(--line2)}
+  .mod .mh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .mod .icn{width:30px;height:30px;flex:none;border-radius:8px;background:var(--bg3);
+    display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+  .mod .icn svg{width:17px;height:17px}
+  .mod h3{font-size:14.5px;font-weight:600;margin:0}
+  .mod .purpose{color:var(--tx2);font-size:12.8px;margin:8px 0 10px}
+  .mod .count{font-family:var(--mono);font-size:11px;color:var(--tx3)}
+  .mod ul{list-style:none;margin:8px 0 0;padding:0;max-height:0;overflow:hidden;transition:max-height .25s}
+  .mod.open ul{max-height:520px}
+  .mod li{font-family:var(--mono);font-size:11.5px;color:var(--tx2);padding:2.5px 0;
+    display:flex;align-items:center;gap:7px}
+  .mod li .ld{width:5px;height:5px;border-radius:50%;background:var(--tx3);flex:none}
+  .mod .toggle{font-size:11.5px;color:var(--accent2);cursor:pointer;margin-top:9px;display:inline-block}
+
+  .phase{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px 16px;margin-bottom:11px}
+  .phase .ph{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .phase .num{font-family:var(--mono);font-size:12px;color:var(--tx3);width:64px;flex:none}
+  .phase h3{font-size:14.5px;font-weight:600;margin:0;flex:1;min-width:160px}
+  .bar{height:7px;background:var(--bg3);border-radius:999px;overflow:hidden;margin:11px 0 9px}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .tasks{display:flex;flex-wrap:wrap;gap:6px}
+  .task{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;
+    background:var(--bg3);border:1px solid var(--line);color:var(--tx2);display:flex;gap:5px;align-items:center}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 18px;font-size:12px;color:var(--tx2)}
+  .legend span{display:flex;align-items:center;gap:6px}
+
+  figure{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);
+    padding:18px;overflow-x:auto}
+  figure svg{display:block;margin:0 auto;max-width:100%}
+  .svgt{font-family:var(--sans);font-size:12px;fill:var(--tx)}
+  .svgt.s{font-size:10.5px;fill:var(--tx2)}
+  .svgt.m{font-family:var(--mono);font-size:10px;fill:var(--tx2)}
+  .svgt.w{fill:#06231f}
+
+  table.dec{width:100%;border-collapse:collapse;font-size:13px}
+  table.dec th,table.dec td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  table.dec th{color:var(--tx3);font-weight:500;font-size:12px}
+  table.dec td:first-child{font-family:var(--mono);color:var(--tx2);white-space:nowrap}
+  table.dec b{color:var(--tx);font-weight:500}
+  .open-items li{margin:7px 0;color:var(--tx2);font-size:13.5px}
+  .open-items b{color:var(--tx)}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--tx3);font-size:12px;font-family:var(--mono);display:flex;flex-wrap:wrap;gap:6px 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>The File Drawer</h1>
+      <div class="sub">negative research examples for ML/AI research taste · <span class="code">codename: the bad idea</span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="ring">
+      <svg width="62" height="62" viewBox="0 0 62 62">
+        <circle cx="31" cy="31" r="26" fill="none" stroke="#2a313c" stroke-width="7"/>
+        <circle id="ringfill" cx="31" cy="31" r="26" fill="none" stroke="#2dd4bf" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+      </svg>
+      <div><div class="pct" id="ringpct">0%</div><div class="lbl">to v0.1 release</div></div>
+    </div>
+    <div class="meta">
+      <div>HEAD <b>8216b0f</b> · 3 commits</div>
+      <div>CI <b style="color:var(--done)">green</b> · updated <b>2026-06-10</b></div>
+      <div><a href="https://github.com/lania02/The-Bad-Idea-Dataset">github.com/lania02/The-Bad-Idea-Dataset</a></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-t="overview" class="on">Overview</button>
+    <button data-t="modules">Modules</button>
+    <button data-t="pipeline">Pipeline</button>
+    <button data-t="intake">Intake</button>
+    <button data-t="roadmap">Roadmap</button>
+    <button data-t="schema">Schema</button>
+    <button data-t="decisions">Decisions</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="tab on" id="overview">
+    <h2 class="sr">Overview</h2>
+    <div class="banner">
+      <div class="chain">autonomous discovery needs a fast <b>invariant</b> the optimizer can't redefine&nbsp; →&nbsp;
+        where it equals the target it's a <b>validator</b> (math, code)&nbsp; →&nbsp;
+        where it doesn't, humans use <b>research taste</b> (a fast proxy)&nbsp; →&nbsp;
+        taste is trained on <b>negative examples</b>&nbsp; →&nbsp;
+        which the literature throws away&nbsp; →&nbsp; <b>this dataset collects them</b></div>
+      <small>The bottleneck is data, not method. The File Drawer is the missing substrate — for one field (ML/AI) at a time.</small>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="grid2" style="margin-top:22px">
+      <figure>
+        <h2 class="sr">Grain layers</h2>
+        <svg width="470" height="262" viewBox="0 0 470 262" role="img" aria-label="grain pyramid">
+          <polygon points="235,16 300,96 170,96" fill="rgba(163,113,247,.18)" stroke="#a371f7"/>
+          <polygon points="160,104 310,104 360,176 110,176" fill="rgba(88,166,255,.16)" stroke="#58a6ff"/>
+          <polygon points="100,184 370,184 412,250 58,250" fill="rgba(45,212,191,.16)" stroke="#2dd4bf"/>
+          <text class="svgt" x="235" y="62" text-anchor="middle">macro</text>
+          <text class="svgt s" x="235" y="80" text-anchor="middle">research taste</text>
+          <text class="svgt" x="235" y="142" text-anchor="middle">meso</text>
+          <text class="svgt s" x="235" y="160" text-anchor="middle">OpenReview + forward-resolution</text>
+          <text class="svgt" x="235" y="216" text-anchor="middle">micro</text>
+          <text class="svgt s" x="235" y="234" text-anchor="middle">ablation tables · scales fast</text>
+          <text class="svgt m" x="430" y="50" text-anchor="end">scarce</text>
+          <text class="svgt m" x="430" y="222" text-anchor="end">high volume</text>
+          <line x1="40" y1="180" x2="430" y2="180" stroke="#d29922" stroke-width="1" stroke-dasharray="4 4"/>
+          <text class="svgt m" x="40" y="174" fill="#d29922">honesty boundary — below this is NOT taste (P2)</text>
+        </svg>
+        <div class="cap">Claims are scoped by grain. Micro volume must never be sold as research taste.</div>
+      </figure>
+
+      <figure>
+        <h2 class="sr">Record anatomy</h2>
+        <svg width="470" height="262" viewBox="0 0 470 262" role="img" aria-label="record structure">
+          <rect x="20" y="20" width="200" height="222" rx="8" fill="rgba(45,212,191,.07)" stroke="#2dd4bf"/>
+          <text class="svgt" x="120" y="42" text-anchor="middle">bet</text>
+          <text class="svgt m" x="36" y="66">hypothesis</text>
+          <text class="svgt m" x="36" y="86">ex_ante_rationale</text>
+          <text class="svgt m" x="36" y="106">ex_ante_timestamp</text>
+          <text class="svgt m" x="36" y="126">plausibility 1–5</text>
+          <text class="svgt m" x="36" y="146">difficulty 1–5</text>
+          <text class="svgt m" x="36" y="166" fill="#2dd4bf">rationale_source</text>
+          <text class="svgt s" x="36" y="206">registered before</text>
+          <text class="svgt s" x="36" y="222">the outcome (P3)</text>
+
+          <rect x="250" y="20" width="200" height="222" rx="8" fill="rgba(88,166,255,.07)" stroke="#58a6ff"/>
+          <text class="svgt" x="350" y="42" text-anchor="middle">resolution</text>
+          <text class="svgt m" x="266" y="66">outcome</text>
+          <text class="svgt m" x="266" y="86">verification_basis</text>
+          <text class="svgt m" x="266" y="106">attribution_confidence</text>
+          <text class="svgt m" x="266" y="126">failure_mechanism[]</text>
+          <text class="svgt m" x="266" y="146" fill="#a371f7">passed_proxy_failed_real</text>
+          <text class="svgt m" x="266" y="166">evidence[]</text>
+          <text class="svgt s" x="266" y="206">how we KNOW it</text>
+          <text class="svgt s" x="266" y="222">failed (not abandoned)</text>
+          <line x1="220" y1="131" x2="250" y2="131" stroke="#6e7986" stroke-width="1.5"/>
+          <text class="svgt m" x="235" y="124" text-anchor="middle" fill="#6e7986">+</text>
+        </svg>
+        <div class="cap">Two independently-timestamped blocks. A record is bet-only or resolved.</div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- MODULES -->
+  <section class="tab" id="modules">
+    <h2 class="sr">Modules by function</h2>
+    <p class="lead">50 tracked files across eight functional categories. Filter by status; click a card to list its files.</p>
+    <div class="filters" id="mfilters">
+      <button data-f="all" class="on">all</button>
+      <button data-f="done">stable / done</button>
+      <button data-f="active">in progress</button>
+      <button data-f="pending">pending</button>
+    </div>
+    <div class="mods" id="mods"></div>
+    <figure style="margin-top:18px">
+      <h2 class="sr">Files per category</h2>
+      <svg width="700" height="220" viewBox="0 0 700 220" id="barsvg" role="img" aria-label="files per category"></svg>
+    </figure>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="tab" id="pipeline">
+    <h2 class="sr">Data-flow pipeline</h2>
+    <p class="lead">How a research judgment becomes a row: the Extractor A (ablation) path, end to end. Source YAML is canonical (P5); compiled JSONL is the artifact.</p>
+    <div class="legend">
+      <span><i class="dot d-done"></i>implemented + tested</span>
+      <span><i class="dot d-active"></i>code done, pilot pending</span>
+      <span><i class="dot d-pending"></i>pending</span>
+      <span><i class="dot d-ongoing"></i>gitignored (local / pre-review)</span>
+    </div>
+    <figure>
+      <svg width="940" height="430" viewBox="0 0 940 430" id="pipesvg" role="img" aria-label="extraction pipeline"></svg>
+    </figure>
+    <p class="lead" style="margin-top:14px">The numeric guard (T1.3) is the contamination firewall: every metric in a generated record must equal a parsed table cell, or the record is discarded — an LLM may reorganize text but never invent a number.</p>
+  </section>
+
+  <!-- INTAKE -->
+  <section class="tab" id="intake">
+    <h2 class="sr">Entry points</h2>
+    <p class="lead">Three ways a research judgment enters the dataset. Two are machine intake (harvesting the past); only the third is human-authored — and it is the one that starts the macro-layer clock.</p>
+    <div id="entries"></div>
+
+    <h2 class="sec">How this differs from academic preregistration <span class="tag">OSF · Registered Reports</span></h2>
+    <p class="lead">Preregistration is far larger and more comprehensive. That volume mostly does not help here — it is a different shape of data, built for a different purpose.</p>
+    <div class="panel">
+      <table class="dec"><thead><tr><th>dimension</th><th>academic preregistration</th><th>The File Drawer</th></tr></thead>
+      <tbody id="prereg"></tbody></table>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel">
+        <h3>Why "they have more data" isn't a threat</h3>
+        <ul class="open-items" id="whynot"></ul>
+      </div>
+      <div class="panel">
+        <h3>The reframe</h3>
+        <p style="font-size:13.5px;color:var(--tx2);margin:0 0 10px">Preregistration is not a rival — it is an <b style="color:var(--tx)">upstream source</b>. Registered Reports feed Phase 4 (Extractor C).</p>
+        <p style="font-size:13.5px;color:var(--tx2);margin:0">We borrow its one trick — the <b style="color:var(--accent)">tamper-proof ex-ante timestamp</b> — and apply it to a different object, form, field, and purpose.</p>
+        <div class="banner" style="margin:14px 0 0;padding:12px 14px">
+          <small style="margin:0">Preregistration asks "did this one study cheat?" The File Drawer asks "which bold directions are worth betting on — and can a machine learn that?"</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="tab" id="roadmap">
+    <h2 class="sr">Roadmap</h2>
+    <p class="lead">Execution Plan v1.0 — 90 days from M0 to a loadable, versioned v0.1 on HuggingFace. Critical path: Phase 1 → 2 → 6. Phase 3 runs in parallel (the macro-layer clock).</p>
+    <div class="legend">
+      <span><i class="dot d-done"></i>done</span>
+      <span><i class="dot d-active"></i>in progress</span>
+      <span><i class="dot d-ongoing"></i>ongoing</span>
+      <span><i class="dot d-gated"></i>gated</span>
+      <span><i class="dot d-pending"></i>pending</span>
+    </div>
+    <div id="phases"></div>
+  </section>
+
+  <!-- SCHEMA -->
+  <section class="tab" id="schema">
+    <h2 class="sr">Schema & rules</h2>
+    <p class="lead">The schema is the project's core intellectual contribution — it operationalizes the thesis into a table others can fill. CI enforces every rule below.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Controlled vocabularies</h3>
+        <div id="vocab"></div>
+      </div>
+      <div class="panel">
+        <h3>Quality gates (CI, red = no merge)</h3>
+        <div id="gates"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="panel">
+        <h3>Load-bearing design rules</h3>
+        <ul class="open-items" id="rules"></ul>
+      </div>
+      <div class="panel">
+        <h3>What the gates reject</h3>
+        <ul class="open-items" id="rejects"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECISIONS -->
+  <section class="tab" id="decisions">
+    <h2 class="sr">Decisions & open items</h2>
+    <h2 class="sec">Locked decisions <span class="tag">DECISIONS.md</span></h2>
+    <table class="dec"><thead><tr><th>#</th><th>decision</th><th>value</th></tr></thead><tbody id="dec"></tbody></table>
+    <h2 class="sec">Pending decisions <span class="tag">T0.4</span></h2>
+    <table class="dec"><thead><tr><th>#</th><th>decision</th><th>suggested default</th></tr></thead><tbody id="decp"></tbody></table>
+    <h2 class="sec">Needs Jiaqi (human)</h2>
+    <ul class="open-items" id="human"></ul>
+  </section>
+
+  <footer>
+    <span>The File Drawer · dashboard</span>
+    <span>generated 2026-06-10</span>
+    <span>regenerate: ask Claude "update the dashboard"</span>
+  </footer>
+</div>
+
+<script>
+const I={ // tiny inline icons (offline-safe)
+  schema:'<path d="M3 5h12M3 9h12M3 13h7" stroke="#2dd4bf" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  data:'<path d="M9 3c3.3 0 6 1 6 2.2V12.8C15 14 12.3 15 9 15S3 14 3 12.8V5.2C3 4 5.7 3 9 3Z" stroke="#58a6ff" stroke-width="1.4" fill="none"/><path d="M3 9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2" stroke="#58a6ff" stroke-width="1.4" fill="none"/>',
+  ci:'<path d="M4 9l3 3 7-7" stroke="#3fb950" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  build:'<path d="M9 2v3M9 13v3M2 9h3M13 9h3M5 5l2 2M11 11l2 2M13 5l-2 2M5 13l2-2" stroke="#d29922" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="9" r="2.4" stroke="#d29922" stroke-width="1.4" fill="none"/>',
+  ingest:'<path d="M9 2v8M6 7l3 3 3-3M3 13v2h12v-2" stroke="#2dd4bf" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  intake:'<path d="M9 3v12M3 9h12" stroke="#a371f7" stroke-width="1.6" stroke-linecap="round"/>',
+  docs:'<path d="M5 2h6l3 3v11H5z" stroke="#9aa7b4" stroke-width="1.4" fill="none"/><path d="M11 2v3h3" stroke="#9aa7b4" stroke-width="1.4" fill="none"/>',
+  gov:'<path d="M9 2l5 2v4c0 4-2.5 6-5 7-2.5-1-5-3-5-7V4z" stroke="#9aa7b4" stroke-width="1.4" fill="none"/>',
+};
+const MODULES=[
+ {id:'schema',name:'Schema & taxonomy',status:'done',n:7,purpose:'The spec — record/pair models + controlled vocabularies. The core contribution.',
+  files:['schema/models.py','schema/record.schema.json','schema/pair.schema.json','schema/taxonomy/outcome.yaml','schema/taxonomy/verification_basis.yaml','schema/taxonomy/failure_mechanism.yaml','schema/taxonomy/domain.yaml']},
+ {id:'data',name:'Data corpus',status:'active',n:5,purpose:'Source of truth (P5). Seed gold set; extractor mass-produces candidates into staging.',
+  files:['data/records/.../fd-2026-000123 (SRT, macro)','fd-2026-000124 (RLVR, positive)','fd-2026-000130 (passed-proxy-failed-real)','fd-2026-000200 (bet-only)','data/pairs/pr-2026-000045']},
+ {id:'ci',name:'Validation & CI',status:'done',n:4,purpose:'Quality gates: schema validation, 13 adversarial guards, resolvable-queue, GitHub Actions.',
+  files:['validation/ci_validate.py','validation/test_guards.py (13/13)','validation/list_resolvable.py','.github/workflows/ci.yml']},
+ {id:'build',name:'Build pipeline',status:'active',n:1,purpose:'YAML → dist/*.jsonl + Croissant (P5). compile done; splits + contamination report pending (Phase 2).',
+  files:['build/compile.py (--dry-run)','build/make_splits.py (Phase 2, pending)']},
+ {id:'ingest',name:'Ingestion · Extractor A',status:'active',n:8,purpose:'The ablation filling machine: arXiv → tables → candidate records + real-matched pairs. Code done & offline-tested; real pilot pending.',
+  files:['fetch_corpus.py (T1.1)','parse_tables.py (T1.2)','generate_records.py (T1.3)','build_pairs.py (T1.4)','run_extract.py','tests/run_tests.py (17/17)','tests/fixtures/sample_paper.tex','README.md']},
+ {id:'intake',name:'Intake · prospective',status:'done',n:4,purpose:'Phase 3 — starts the macro-layer clock. Issue forms convert to timestamped bet-only records.',
+  files:['.github/ISSUE_TEMPLATE/register-a-bet.yml','.github/ISSUE_TEMPLATE/report-a-resolution.yml','docs/templates/bet-only-template.yaml','.github/PULL_REQUEST_TEMPLATE.md']},
+ {id:'docs',name:'Docs & design',status:'done',n:11,purpose:'Methodology & positioning: resolution rule, contamination, learnability experiment, layered honesty, progress logs.',
+  files:['docs/positioning.md','docs/resolution_rule.md','docs/benchmark_tasks.md','docs/data_architecture.md','docs/license_matrix.md','docs/learnability_experiment.md','docs/phase4_sandbox_stub.md','docs/progress/phase0.md','docs/progress/phase1.md','SCHEMA.md','datasheet.md']},
+ {id:'gov',name:'Governance & meta',status:'done',n:10,purpose:'License (two-layer), citation, ethics, contributing, decisions, README, build config.',
+  files:['LICENSE (Apache-2.0)','LICENSE-data (CC-BY-4.0)','CITATION.cff','CONTRIBUTING.md','ETHICS.md','DECISIONS.md','README.md','requirements.txt','Makefile','dashboard.html']},
+];
+const TILES=[
+ {k:'records',v:'4',s:'',sub:'3 resolved · 1 bet'},{k:'pairs',v:'1',s:'',sub:'real-matched'},
+ {k:'guard tests',v:'13<small>/13</small>',s:'ok'},{k:'extractor tests',v:'17<small>/17</small>',s:'ok'},
+ {k:'CI',v:'green',s:'ok'},{k:'commits',v:'3',s:''},
+ {k:'phases',v:'2<small>/8</small>',s:'',sub:'0 & 1 core done'},{k:'taxonomy terms',v:'27',s:'',sub:'4 vocabularies'},
+];
+const PHASES=[
+ {n:'Phase 0',name:'Repo hygiene',status:'done',pct:95,tasks:[['T0.1 license','done'],['T0.2 citation','done'],['T0.3 CI','done'],['T0.4 decisions','done'],['branch protection','pending']]},
+ {n:'Phase 1',name:'Extractor A — ablation filling machine',status:'active',pct:80,tasks:[['T1.1 corpus','done'],['T1.2 parser','done'],['T1.3 records+guard','done'],['T1.4 pairs','done'],['T1.5 pilot+spot-check','pending']]},
+ {n:'Phase 2',name:'compile → splits → HF release',status:'active',pct:15,tasks:[['T2.1 compile','active'],['T2.2 splits+contamination','pending'],['T2.3 private labels','pending'],['T2.4 dedup','pending'],['T2.5 HF v0.1','pending']]},
+ {n:'Phase 3',name:'Prospective registration (macro clock)',status:'ongoing',pct:55,tasks:[['T3.1 issue forms','done'],['T3.2 weekly bets','active'],['T3.3 resolve queue','done']]},
+ {n:'Phase 4',name:'Extractor C — null results / RR',status:'pending',pct:0,tasks:[['T4.1 license matrix','pending'],['T4.2 extraction','pending']]},
+ {n:'Phase 5',name:'Extractor B — OpenReview + forward-resolver',status:'gated',pct:0,tasks:[['gate: G3/G5 + Phase 1/2','gated'],['T5.1 bet+doubt','pending'],['T5.2 resolver','pending']]},
+ {n:'Phase 6',name:'Benchmark harness + baselines',status:'pending',pct:10,tasks:[['design ready','done'],['T6.1 tasks','pending'],['T6.2 baselines','pending']]},
+ {n:'Phase 7',name:'Packaging + arXiv note',status:'pending',pct:0,tasks:[['descriptor','pending'],['release','pending']]},
+];
+const PIPE=[
+ {x:20,y:30,w:120,h:54,t:'arXiv',s:'cs.LG / cs.CL',st:'done'},
+ {x:20,y:120,w:120,h:54,t:'fetch_corpus',s:'T1.1 · cache',st:'ongoing'},
+ {x:200,y:120,w:130,h:54,t:'parse_tables',s:'T1.2 · LaTeX',st:'done'},
+ {x:390,y:120,w:140,h:54,t:'generate_records',s:'T1.3 · numeric guard',st:'done'},
+ {x:590,y:120,w:120,h:54,t:'build_pairs',s:'T1.4 · G1',st:'done'},
+ {x:770,y:120,w:130,h:54,t:'staging/',s:'pre-review',st:'ongoing'},
+ {x:770,y:225,w:130,h:54,t:'T1.5 spot-check',s:'human gate',st:'pending'},
+ {x:560,y:225,w:150,h:54,t:'data/records + pairs',s:'source of truth',st:'active'},
+ {x:370,y:225,w:140,h:54,t:'ci_validate + guards',s:'quality gate',st:'done'},
+ {x:200,y:225,w:120,h:54,t:'compile',s:'dist/*.jsonl',st:'active'},
+ {x:200,y:330,w:160,h:54,t:'make_splits',s:'Phase 2 · contamination',st:'pending'},
+ {x:420,y:330,w:150,h:54,t:'HF v0.1 release',s:'T2.5 · loadable',st:'pending'},
+];
+const PEDGES=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11]];
+const VOCAB=[['outcome','7 values',' failed · refuted · superseded · validated …'],['verification_basis','5 levels','proven-impossible → self-reported (strength-ranked)'],['failure_mechanism','10 + 1','reward-hacking, moving-reference-frame … component-necessary'],['domain','ML/AI only','Fork A — taste is field-specific, go deep not wide']];
+const GATES=['structural validation (pydantic)','status-conditional required fields','controlled-vocabulary membership','abandonment → low-quality-warning','pair integrity & polarity','duplicate-id detection','ablation extractor offline tests (17)'];
+const RULES=['<b>P3</b> bet & resolution are separate, independently timestamped','<b>P4</b> attribution_confidence is a first-class, required field for negatives','<b>P5</b> YAML is the source of truth; JSONL is a compiled artifact','<b>G1</b> pairs are real-matched only — LLM-generated counterfactuals rejected','<b>passed_proxy_failed_real</b> — the invariant⊊validator gap as one datum'];
+const REJECTS=['bet-only carrying a resolution block','negative outcome missing attribution_confidence','outcome=abandoned without self-reported basis','ex_ante_timestamp after resolution (hindsight)','a pair with construction.method = llm-generated','unknown rationale_source / taxonomy value'];
+const DEC=[['1','data license','CC-BY-4.0'],['2','resolution params N/M','3 / 2'],['3','source-license posture','conservative'],['4','headline','resource + boundary'],['5','strategic fork','A — ML wedge'],['6','project name','The File Drawer'],['7','hidden-test host','undecided (pre-M5)']];
+const DECP=[['D-NEW-1','git→HF migration threshold','records > 10k or CI > 10 min'],['D-NEW-2','semantic dedup','MiniLM-L6-v2, cosine ≥ 0.92']];
+const HUMAN=['<b>Enable branch protection</b> on main (Settings → Branches) — red CI = no merge','<b>Register ≥1 bet/week</b> (T3.2) — you are user #1; starts the macro clock','<b>Run the real pilot</b> — fetch 500 papers → run_extract → 5% spot-check → promote staging','<b>Confirm the boundary</b> — policy/governance failure data stays a private moat, not in this repo'];
+
+const SC={done:'s-done',active:'s-active',pending:'s-pending',gated:'s-gated',ongoing:'s-ongoing'};
+const SLAB={done:'done',active:'in progress',pending:'pending',gated:'gated',ongoing:'ongoing'};
+const SCOL={done:'#3fb950',active:'#d29922',pending:'#6e7681',gated:'#a371f7',ongoing:'#58a6ff'};
+
+function pill(st){return '<span class="pill '+SC[st]+'"><i class="dot d-'+st+'"></i>'+SLAB[st]+'</span>';}
+
+document.getElementById('tiles').innerHTML=TILES.map(t=>
+ '<div class="tile '+(t.s||'')+'"><div class="k">'+t.k+'</div><div class="v">'+t.v+'</div>'+
+ (t.sub?'<div class="k" style="margin-top:4px">'+t.sub+'</div>':'')+'</div>').join('');
+
+function renderMods(f){
+ document.getElementById('mods').innerHTML=MODULES.filter(m=>f==='all'||m.status===f).map((m,i)=>
+  '<div class="mod" data-i="'+i+'"><div class="mh"><div style="display:flex;gap:11px">'+
+   '<div class="icn"><svg viewBox="0 0 18 18">'+I[m.id]+'</svg></div>'+
+   '<div><h3>'+m.name+'</h3><div class="count">'+m.n+' files</div></div></div>'+pill(m.status)+'</div>'+
+   '<div class="purpose">'+m.purpose+'</div>'+
+   '<span class="toggle">show files ▾</span>'+
+   '<ul>'+m.files.map(fl=>'<li><i class="ld"></i>'+fl+'</li>').join('')+'</ul></div>').join('');
+ document.querySelectorAll('.mod').forEach(el=>{
+  el.querySelector('.toggle').onclick=()=>{el.classList.toggle('open');
+   el.querySelector('.toggle').textContent=el.classList.contains('open')?'hide files ▴':'show files ▾';};});
+}
+renderMods('all');
+document.querySelectorAll('#mfilters button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#mfilters button').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');renderMods(b.dataset.f);});
+
+(function bars(){
+ const max=Math.max(...MODULES.map(m=>m.n)),W=700,bw=64,gap=(W-40-MODULES.length*bw)/(MODULES.length-1),x0=20;
+ let s='';MODULES.forEach((m,i)=>{const h=Math.round((m.n/max)*130),x=x0+i*(bw+gap),y=160-h;
+  s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="4" fill="'+SCOL[m.status]+'" opacity="0.82"/>';
+  s+='<text class="svgt" x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle">'+m.n+'</text>';
+  s+='<text class="svgt s" x="'+(x+bw/2)+'" y="182" text-anchor="middle">'+m.id+'</text>';});
+ document.getElementById('barsvg').innerHTML=s;
+})();
+
+(function pipe(){
+ const svg=document.getElementById('pipesvg');let s=
+  '<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">'+
+  '<path d="M0 0L6 3L0 6Z" fill="#6e7986"/></marker></defs>';
+ const cx=b=>b.x+b.w/2,cy=b=>b.y+b.h/2;
+ PEDGES.forEach(([a,c])=>{const A=PIPE[a],B=PIPE[c];
+  let x1,y1,x2,y2;
+  if(Math.abs(cy(A)-cy(B))<6){const r=A.x<B.x;x1=r?A.x+A.w:A.x;x2=r?B.x:B.x+B.w;y1=cy(A);y2=cy(B);}
+  else{x1=cx(A);y1=A.y<B.y?A.y+A.h:A.y;x2=cx(B);y2=A.y<B.y?B.y:B.y+B.h;}
+  s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#3a414d" stroke-width="1.5" marker-end="url(#ar)"/>';});
+ PIPE.forEach(b=>{s+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="8" '+
+  'fill="'+SCOL[b.st]+'1f" stroke="'+SCOL[b.st]+'"/>'+
+  '<text class="svgt" x="'+(b.x+b.w/2)+'" y="'+(b.y+24)+'" text-anchor="middle">'+b.t+'</text>'+
+  '<text class="svgt m" x="'+(b.x+b.w/2)+'" y="'+(b.y+41)+'" text-anchor="middle">'+b.s+'</text>';});
+ svg.innerHTML=s;
+})();
+
+document.getElementById('phases').innerHTML=PHASES.map(p=>
+ '<div class="phase"><div class="ph"><span class="num">'+p.n+'</span><h3>'+p.name+'</h3>'+pill(p.status)+
+ '<span class="count" style="font-family:var(--mono);font-size:12px;color:var(--tx2)">'+p.pct+'%</span></div>'+
+ '<div class="bar"><i style="width:'+p.pct+'%;background:'+SCOL[p.status]+'"></i></div>'+
+ '<div class="tasks">'+p.tasks.map(t=>'<span class="task"><i class="dot d-'+t[1]+'"></i>'+t[0]+'</span>').join('')+'</div></div>').join('');
+
+const ENTRIES=[
+ {title:'arXiv ablation tables',kind:'machine',st:'done',live:'live',label:'Extractor A',
+  tag:'High-volume harvest of controlled comparisons already published in ML papers.',
+  who:'maintainer / agent — no public submission',
+  submit:'nothing — run fetch_corpus.py, then run_extract.py',
+  fill:'nothing; every number is parsed from the table, never typed (and discarded if it does not match a cell)',
+  see:'a summary line (papers / tables / records / pairs / rejected) + candidate YAML in staging/; you spot-check 5%, then it merges',
+  metaphor:'conveyor belt — machine-filled, human only audits the output'},
+ {title:'OpenReview + forward-resolver',kind:'machine',st:'gated',live:'gated',label:'Extractor B',
+  tag:'Harvests peer judgment on rejected papers, then tracks what happened next.',
+  who:'maintainer — not built yet (gated on G3/G5 + Phase 1/2)',
+  submit:'nothing — the pipeline pulls rejected papers + reviews via API',
+  fill:'nothing; the paper claim becomes the bet, the reviews become structured doubt',
+  see:'bet-only records now; resolutions appear later, automatically, when the N-year / M-paper rule fires',
+  metaphor:'telescope on the past — collect the ex-ante call, track the aftermath'},
+ {title:'Register a bet (self-registration)',kind:'human',st:'done',live:'live',label:'Phase 3',
+  tag:'The only human-authored entry — and the one that starts the macro-layer clock.',
+  who:'anyone (you are user #1)',
+  submit:'a GitHub issue (no-PR form) or a bet-only YAML PR',
+  fill:'hypothesis · ex_ante_rationale (why it looks right NOW) · domain · plausibility 1–5 · difficulty 1–5 · optional name consent',
+  see:'the issue stamped with a tamper-proof time → a merged bet-only record → later, when resolvable, the outcome linked back and eventually scored',
+  metaphor:'a dated bet slip — write down what you think will work and why; the system holds you to it'},
+];
+const erow=(k,v)=>'<div style="display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)">'+
+ '<span style="width:128px;flex:none;color:var(--tx3);font-size:12px">'+k+'</span>'+
+ '<span style="font-size:13px;color:var(--tx)">'+v+'</span></div>';
+document.getElementById('entries').innerHTML=ENTRIES.map(e=>
+ '<div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px">'+
+ '<h3 style="margin:0">'+e.title+'</h3>'+
+ '<span class="pill '+(e.kind==='human'?'s-gated':'s-ongoing')+'">'+e.kind+' intake</span>'+
+ '<span class="pill '+SC[e.st]+'"><i class="dot d-'+e.st+'"></i>'+e.live+'</span>'+
+ '<span style="font-family:var(--mono);font-size:11px;color:var(--tx3);margin-left:auto">'+e.label+'</span></div>'+
+ '<div style="font-size:13px;color:var(--tx2);margin-bottom:6px">'+e.tag+'</div>'+
+ erow('who',e.who)+erow('you submit',e.submit)+erow('you fill in',e.fill)+erow('you end up seeing',e.see)+
+ '<div style="margin-top:9px;font-family:var(--mono);font-size:12px;color:var(--accent)">'+e.metaphor+'</div></div>').join('');
+const PREREG=[
+ ['object','a single study hypothesis + analysis plan','a research-direction taste bet + WHY (ex_ante_rationale)'],
+ ['form','prose / PDF, rarely linked to the outcome','strict schema: bet↔resolution, near-miss pairs, attribution, contamination control — built as training data'],
+ ['field','dense in psych / biomed / clinical','ML/AI, where preregistration is nearly absent'],
+ ['purpose','protect one study integrity (anti p-hacking)','train & measure research taste; answer "is taste learnable?"'],
+];
+document.getElementById('prereg').innerHTML=PREREG.map(r=>'<tr><td>'+r[0]+'</td><td style="color:var(--tx2)">'+r[1]+'</td><td><b>'+r[2]+'</b></td></tr>').join('');
+const WHYNOT=['<b>not outcome-linked</b> — most preregistrations never connect to whether the direction panned out','<b>wrong grain</b> — study-level, not direction-level; and no near-miss pairs','<b>no attribution</b> — "did not work" without idea / execution / timing teaches superstition','quantity in the wrong shape ≠ usable quantity'];
+document.getElementById('whynot').innerHTML=WHYNOT.map(w=>'<li>'+w+'</li>').join('');
+document.getElementById('vocab').innerHTML=VOCAB.map(v=>
+ '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="pill s-done" style="font-size:11px">'+v[0]+'</span> '+
+ '<b style="font-size:12.5px">'+v[1]+'</b><div style="font-size:12px;color:var(--tx2);margin-top:3px;font-family:var(--mono)">'+v[2]+'</div></div>').join('');
+document.getElementById('gates').innerHTML='<ul class="open-items" style="margin:0">'+GATES.map((g,i)=>
+ '<li><span style="font-family:var(--mono);color:var(--done)">'+String(i+1)+'.</span> '+g+'</li>').join('')+'</ul>';
+document.getElementById('rules').innerHTML=RULES.map(r=>'<li>'+r+'</li>').join('');
+document.getElementById('rejects').innerHTML=REJECTS.map(r=>'<li><span style="color:var(--active);font-family:var(--mono)">✕</span> '+r+'</li>').join('');
+document.getElementById('dec').innerHTML=DEC.map(d=>'<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td><b>'+d[2]+'</b></td></tr>').join('');
+document.getElementById('decp').innerHTML=DECP.map(d=>'<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td></tr>').join('');
+document.getElementById('human').innerHTML=HUMAN.map(h=>'<li>'+h+'</li>').join('');
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+ document.querySelectorAll('section.tab').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');});
+
+(function ring(){
+ const pct=30,c=163.4;document.getElementById('ringfill').style.strokeDashoffset=c*(1-pct/100);
+ let n=0;const t=setInterval(()=>{n++;document.getElementById('ringpct').textContent=n+'%';
+  if(n>=pct)clearInterval(t);},16);
+})();
+</script>
+</body>
+</html>
